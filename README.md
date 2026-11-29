@@ -15,6 +15,16 @@ This is based on an Umbraco Docs tutorial, howver I saw this tutorial as mostly 
 * Google Authenticator [(iOS)](https://apps.apple.com/us/app/google-authenticator/id388497605) | [(Android)](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en_GB&pli=1)
 * Twilio Authy [(iOS)](https://apps.apple.com/us/app/twilio-authy/id494168017) | [(Android)](https://play.google.com/store/apps/details?id=com.authy.authy)
 
+### Code entry
+When setting up 2FA and when logging in, the code is entered into a box per digit. It is a single accessible field underneath, so you can:
+* Paste the whole code (spaces and dashes are ignored)
+* Let a password manager or your phone's SMS/one-time-code autofill fill it in
+* Use it with a screen reader or keyboard as a normal text field
+
+The code is submitted automatically as soon as all 6 digits are entered.
+
+On the login screen this view is only used when the package's authenticator is the user's only enabled 2FA provider. Users with other providers enabled get Umbraco's default screen, which lets them choose a provider.
+
 I have also verified this to work with 1Password Desktop App to save/store the 2FA QR code and generate the correct pin.
 
 ## Configuration

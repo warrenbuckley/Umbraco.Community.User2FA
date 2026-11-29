@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Umbraco.Cms.Api.Management.Security;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Security;
@@ -15,6 +16,9 @@ namespace Umbraco.Community.User2FA.Composers
 
 			var identityBuilder = new BackOfficeIdentityBuilder(builder.Services);
 			identityBuilder.AddTwoFactorProvider<UmbracoUserAppAuthenticator>(UmbracoUserAppAuthenticator.Name);
+
+			// Use the package's digit-box code view on the login screen
+			builder.Services.AddUnique<IBackOfficeTwoFactorOptions, User2FABackOfficeTwoFactorOptions>();
 		}
 	}
 }
