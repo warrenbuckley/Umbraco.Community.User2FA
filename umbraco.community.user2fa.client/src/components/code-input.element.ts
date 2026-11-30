@@ -59,9 +59,16 @@ export class User2FACodeInputElement extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
-	/** Submits the parent form as soon as every box is filled (typed, pasted or autofilled). */
+	/**
+	 * Submits the parent form as soon as every box is filled (typed, pasted or autofilled).
+	 * The `auto-submit-hint` is then shown and announced so users know beforehand (WCAG 3.2.2 On Input).
+	 */
 	@property({ type: Boolean, attribute: 'auto-submit' })
 	autoSubmit = false;
+
+	/** Hint shown under the boxes when `auto-submit` is on. Set to an empty string to hide it. */
+	@property({ attribute: 'auto-submit-hint' })
+	autoSubmitHint = 'The code is checked automatically once all digits are entered.';
 
 	/** Message used when the field is required and empty. */
 	@property({ attribute: 'required-message' })
@@ -241,13 +248,17 @@ export class User2FACodeInputElement extends LitElement {
 
 	#renderBoxes() {
 		const activeIndex = Math.min(this.#value.length, this.length - 1);
+		// Split even-length codes into two halves (e.g. 123 456) to make reading across from an app easier.
+		const groupEnd = this.length >= 6 && this.length % 2 === 0 ? this.length / 2 - 1 : -1;
 		const boxes = [];
 		for (let i = 0; i < this.length; i++) {
 			const digit = this.#value[i] ?? '';
 			const active = this._focused && i === activeIndex;
 			const showCaret = active && !digit;
 			boxes.push(
-				html`<div part="box" class="box ${digit ? 'filled' : ''} ${active ? 'active' : ''}">
+				html`<div
+					part="box"
+					class="box ${digit ? 'filled' : ''} ${active ? 'active' : ''} ${i === groupEnd ? 'group-end' : ''}">
 					${digit}${showCaret ? html`<span class="caret"></span>` : nothing}
 				</div>`,
 			);
@@ -257,6 +268,8 @@ export class User2FACodeInputElement extends LitElement {
 
 	override render() {
 		const hasError = this._showError && !this.validity.valid;
+		const hint = this.autoSubmit ? this.autoSubmitHint : '';
+		const describedBy = [hint ? 'hint' : '', hasError ? 'error' : ''].filter(Boolean).join(' ');
 		return html`
 			<div id="code" part="code" class=${hasError ? 'invalid' : ''}>
 				<input
@@ -272,7 +285,7 @@ export class User2FACodeInputElement extends LitElement {
 					?required=${this.required}
 					aria-label=${this.label}
 					aria-invalid=${hasError ? 'true' : 'false'}
-					aria-describedby=${hasError ? 'error' : nothing}
+					aria-describedby=${describedBy || nothing}
 					@input=${this.#onInput}
 					@focus=${this.#onFocus}
 					@blur=${this.#onBlur}
@@ -281,6 +294,7 @@ export class User2FACodeInputElement extends LitElement {
 					@keyup=${this.#keepCaretAtEnd} />
 				<div class="boxes" aria-hidden="true">${this.#renderBoxes()}</div>
 			</div>
+			${hint ? html`<div id="hint" part="hint">${hint}</div>` : nothing}
 			<div id="error" part="error" role="alert">${hasError ? this.validationMessage : nothing}</div>
 		`;
 	}
@@ -297,6 +311,9 @@ export class User2FACodeInputElement extends LitElement {
 		#code {
 			position: relative;
 			display: inline-block;
+			/* Stops the input's password-manager strip from causing horizontal scroll; the margin keeps focus outlines. */
+			overflow: clip;
+			overflow-clip-margin: 4px;
 		}
 
 		.boxes {
@@ -320,6 +337,10 @@ export class User2FACodeInputElement extends LitElement {
 			font-weight: 700;
 			font-variant-numeric: tabular-nums;
 			transition: border-color 120ms ease;
+		}
+
+		.box.group-end {
+			margin-right: var(--_gap);
 		}
 
 		:host(:hover) .box {
@@ -365,11 +386,18 @@ export class User2FACodeInputElement extends LitElement {
 			}
 		}
 
-		/* The real input covers the boxes so clicks, taps, long-press paste and autofill all hit it. */
+		/*
+		 * The real input covers the boxes so clicks, taps, long-press paste and autofill all hit it.
+		 * It is 40px wider than the boxes, with that strip clipped away, so password manager icons
+		 * (drawn just inside an input's right edge) land beside the last box, not on top of it.
+		 * Same approach and size as the input-otp library.
+		 */
 		#input {
 			position: absolute;
-			inset: 0;
-			width: 100%;
+			top: 0;
+			left: 0;
+			width: calc(100% + 40px);
+			clip-path: inset(0 40px 0 0);
 			height: 100%;
 			box-sizing: border-box;
 			margin: 0;
@@ -399,6 +427,39 @@ export class User2FACodeInputElement extends LitElement {
 
 		#input:disabled {
 			cursor: not-allowed;
+		}
+
+		#hint {
+			margin-top: var(--uui-size-space-2, 6px);
+			color: var(--uui-color-text-alt, #515054);
+			font-size: var(--uui-type-small-size, 12px);
+		}
+
+		/* Windows High Contrast / forced colours: keep the input's own text hidden and use system colours. */
+		@media (forced-colors: active) {
+			#input {
+				forced-color-adjust: none;
+				color: transparent;
+				-webkit-text-fill-color: transparent;
+				background: transparent;
+			}
+
+			.box {
+				border-color: CanvasText;
+			}
+
+			.box.active {
+				outline-color: Highlight;
+			}
+
+			.caret {
+				forced-color-adjust: none;
+				background-color: CanvasText;
+			}
+
+			.invalid .box {
+				border-color: Mark;
+			}
 		}
 
 		#error {
