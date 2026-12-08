@@ -14,12 +14,16 @@
     "LicenseTypes": ["Free"],
     "Screenshots": [
         {
-            "Caption": "Two Factor Auth QR Code Setup",
-            "ImageUrl": "https://raw.githubusercontent.com/warrenbuckley/Umbraco.Community.User2FA/main/.github/images/umbraco-user-2fa-QR.png"
+            "Caption": "Logging in: enter the 2FA code one digit per box, or let your password manager fill it in",
+            "ImageUrl": "https://raw.githubusercontent.com/warrenbuckley/Umbraco.Community.User2FA/HEAD/.github/images/login-code-entry.png"
         },
         {
-            "Caption": "Two Factor Auth Login Flow",
-            "ImageUrl": "https://raw.githubusercontent.com/warrenbuckley/Umbraco.Community.User2FA/main/.github/images/login-flow.png"
+            "Caption": "An invalid code shows an error and clears the boxes, ready for the next code",
+            "ImageUrl": "https://raw.githubusercontent.com/warrenbuckley/Umbraco.Community.User2FA/HEAD/.github/images/login-invalid-code.png"
+        },
+        {
+            "Caption": "Setting up 2FA from your profile: scan the QR code, then enter the code",
+            "ImageUrl": "https://raw.githubusercontent.com/warrenbuckley/Umbraco.Community.User2FA/HEAD/.github/images/setup-code-entry.png"
         }
     ]
 
