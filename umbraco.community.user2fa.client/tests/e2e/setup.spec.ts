@@ -3,6 +3,7 @@ import {
 	test,
 	createUser,
 	expectBackOffice,
+	expectTranslated,
 	newSignedOutContext,
 	screenshot,
 	submitPassword,
@@ -41,6 +42,7 @@ test('a user can enable User2FA from their profile with the digit boxes, then mu
 	// The package's setup view, with the QR code and digit boxes; typing 6 digits auto-submits.
 	const setup = page.locator('user2fa-setup');
 	await expect(setup.locator('#qrCode')).toBeVisible();
+	await expectTranslated(page, 'user2fa-setup');
 	await screenshot(page, '06-setup-digit-boxes');
 	await setup.locator('user2fa-code-input input').pressSequentially(totp(secret));
 
