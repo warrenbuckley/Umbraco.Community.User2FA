@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [v17/dev]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-unit-test:
+    name: Build & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: umbraco.community.user2fa.client/package-lock.json
+
+      - name: Build client (type-check + bundle into the RCL)
+        working-directory: umbraco.community.user2fa.client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build solution
+        run: dotnet build Umbraco.Community.User2FA.sln -c Release
+
+      - name: Unit tests
+        run: dotnet test Umbraco.Community.User2FA.Tests -c Release --no-build --logger "trx;LogFileName=unit-tests.trx"
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: '**/TestResults/*.trx'
+          if-no-files-found: ignore
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: umbraco.community.user2fa.client/package-lock.json
+
+      - name: Install client dependencies and Chromium
+        working-directory: umbraco.community.user2fa.client
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # Kestrel needs a development certificate for https://localhost:44399 (the tests ignore that it isn't trusted).
+      - name: Create HTTPS development certificate
+        run: dotnet dev-certs https
+
+      - name: Restore website
+        run: dotnet restore Umbraco.Community.User2FA.Website
+
+      # Builds the client, starts the example site on a throwaway SQLite database
+      # (unattended install + test-only second 2FA provider), then runs the specs.
+      - name: Run E2E tests
+        working-directory: umbraco.community.user2fa.client
+        run: npm run test:e2e
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: umbraco.community.user2fa.client/test-results/
+          retention-days: 7
