@@ -15,6 +15,6 @@
     "@umbraco/playwright-testhelpers": "~17.0.36",
     "lit": "^3.3.1",
     "typescript": "^5.9.3",
-    "vite": "^7.3.6"
+    "vite": "^7.3.7"
   }
 }
