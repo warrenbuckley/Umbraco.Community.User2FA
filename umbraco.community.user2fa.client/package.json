@@ -11,8 +11,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@umbraco-cms/acceptance-test-helpers": "~18.0.0",
     "@umbraco-cms/backoffice": "^18.0.0",
-    "@umbraco/playwright-testhelpers": "~18.0.5",
     "lit": "^3.3.3",
     "typescript": "^6.0.3",
     "vite": "^8.1.0"

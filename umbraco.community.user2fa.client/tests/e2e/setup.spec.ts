@@ -23,12 +23,13 @@ test('a user can enable User2FA from their profile with the digit boxes, then mu
 	await expectBackOffice(page);
 
 	// Profile > Configure Two-Factor > Enable on the package's provider.
-	// The header button can be rendered before it is wired up, so retry until the profile panel opens.
+	// Let the backoffice finish loading before using the header: an early click on the profile button can be lost.
+	await page.waitForLoadState('networkidle');
+	// 'Profile options' on Umbraco 17, 'User profile for <name>' on 18+.
+	await page.getByRole('button', { name: /^(Profile options|User profile for )/ }).click();
 	const configureTwoFactor = page.getByRole('button', { name: 'Configure Two-Factor' });
-	await expect(async () => {
-		await page.getByRole('button', { name: 'Profile options' }).click();
-		await expect(configureTwoFactor).toBeVisible({ timeout: 2_000 });
-	}).toPass({ timeout: 30_000 });
+	// Umbraco 18+ slides the panel in; wait until it has settled before clicking.
+	await expect(configureTwoFactor).toBeInViewport({ ratio: 1 });
 	await configureTwoFactor.click();
 
 	const setupResponse = page.waitForResponse(

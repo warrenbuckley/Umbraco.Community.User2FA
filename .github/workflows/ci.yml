@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [v17/dev]
+    branches: [v18/dev]
   pull_request:
   workflow_dispatch:
 

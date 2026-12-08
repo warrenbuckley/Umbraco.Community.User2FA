@@ -6,8 +6,8 @@ import { E2E } from './tests/e2e/e2e-env.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 export const STORAGE_STATE = join(here, 'tests/e2e/.auth/admin.json');
 
-// The Umbraco testhelpers read the admin auth state from here.
-process.env.STORAGE_STAGE_PATH = STORAGE_STATE;
+// The Umbraco acceptance test helpers save the admin session back to this file after each test.
+process.env.STORAGE_STATE_PATH = STORAGE_STATE;
 
 export default defineConfig({
 	testDir: './tests/e2e',

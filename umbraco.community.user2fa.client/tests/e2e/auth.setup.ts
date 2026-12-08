@@ -1,5 +1,5 @@
 import { test as setup } from '@playwright/test';
-import { ConstantHelper, UiHelpers } from '@umbraco/playwright-testhelpers';
+import { ConstantHelper, UiHelpers } from '@umbraco-cms/acceptance-test-helpers';
 import { STORAGE_STATE } from '../../playwright.config';
 import { E2E } from './e2e-env.mjs';
 

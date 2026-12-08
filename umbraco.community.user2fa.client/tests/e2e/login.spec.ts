@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { UiHelpers } from '@umbraco/playwright-testhelpers';
+import { UiHelpers } from '@umbraco-cms/acceptance-test-helpers';
 import {
 	test,
 	createUser,
