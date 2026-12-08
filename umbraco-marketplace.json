@@ -10,7 +10,10 @@
         "SyncContributorsFromRepository": true
     },
     "PackageType": "Package",
+    "Description": "Adds two-factor authentication (2FA) to the Umbraco backoffice login, using any authenticator app such as Google Authenticator, Microsoft Authenticator or Authy. Users turn it on from their profile by scanning a QR code, then enter a 6-digit code each time they log in. The code is typed into one box per digit, and can be pasted or filled in by a password manager or your phone's one-time-code autofill. It works alongside other 2FA providers and packages: users with more than one provider keep Umbraco's own login screen.",
     "Category": "Editor Tools",
+    "IssueTrackerUrl": "https://github.com/warrenbuckley/Umbraco.Community.User2FA/issues",
+    "DocumentationUrl": "https://github.com/warrenbuckley/Umbraco.Community.User2FA#readme",
     "LicenseTypes": ["Free"],
     "Screenshots": [
         {
