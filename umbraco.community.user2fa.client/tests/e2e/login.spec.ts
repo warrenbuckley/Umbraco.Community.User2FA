@@ -5,6 +5,7 @@ import {
 	createUser,
 	enableTwoFactor,
 	expectBackOffice,
+	expectTranslated,
 	FIXED_CODE,
 	FIXED_PROVIDER,
 	screenshot,
@@ -42,6 +43,7 @@ test.describe('User2FA is the only provider', () => {
 
 		await expect(packageView(page)).toBeVisible();
 		await expect(page.locator('user2fa-login #provider')).toHaveCount(0);
+		await expectTranslated(page, 'user2fa-login');
 		await screenshot(page, '01-login-user2fa-only');
 
 		// Typing all 6 digits auto-submits.
@@ -55,7 +57,9 @@ test.describe('User2FA is the only provider', () => {
 
 		await digitBoxInput(page).pressSequentially(wrong);
 
-		await expect(page.locator('user2fa-login user2fa-code-input #error')).not.toBeEmpty();
+		// login_mfaInvalidCode; a missing key would show the key itself.
+		await expect(page.locator('user2fa-login user2fa-code-input #error')).toHaveText('Invalid code entered');
+		await expectTranslated(page, 'user2fa-login');
 		await expect(digitBoxInput(page)).toHaveValue('');
 		await screenshot(page, '02-login-wrong-code');
 		await expect(page).toHaveURL(/\/umbraco\/login/);
@@ -119,12 +123,14 @@ test.describe('Return to login, then a different user (Umbraco keeps the previou
 		// Our provider gets the digit boxes...
 		await picker.selectOption(USER2FA_PROVIDER);
 		await expect(digitBoxInput(page)).toBeVisible();
+		await expectTranslated(page, 'user2fa-login');
 		await screenshot(page, '04-login-fallback-picker-user2fa');
 
 		// ...any other provider gets a plain field, and signing in with it works.
 		await picker.selectOption(FIXED_PROVIDER);
 		const plainInput = page.locator('user2fa-login uui-input#mfacode input');
 		await expect(plainInput).toBeVisible();
+		await expectTranslated(page, 'user2fa-login');
 		await screenshot(page, '05-login-fallback-picker-other-provider');
 		await plainInput.fill(FIXED_CODE);
 		await page.locator('user2fa-login uui-button[type="submit"]').click();

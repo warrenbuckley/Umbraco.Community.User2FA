@@ -122,3 +122,40 @@ export async function enableTwoFactor(browser: Browser, user: TestUser, provider
 		await context.close();
 	}
 }
+
+/** Translation sections the package's views use. A raw key such as `login_validate` means it wasn't found. */
+const RAW_KEY = /\b(auth|login|user|member|general|buttons)_[A-Za-z0-9]+\b/;
+const TEXT_ATTRIBUTES = ['label', 'aria-label', 'placeholder', 'title', 'alt', 'headline', 'required-message', 'incomplete-message'];
+
+/**
+ * Fails if any translation inside `hostSelector` is missing. Umbraco renders a missing key in one of two ways:
+ * - `<umb-localize>` falls back to the English text in our template (so it *looks* right) and sets `data-localize-missing`.
+ * - `localize.term()` returns the key itself, e.g. `login_validate`, in a label or message.
+ * Walks open shadow roots, as the views and Umbraco's UI components use them.
+ */
+export async function expectTranslated(page: Page, hostSelector: string) {
+	const problems = await page.locator(hostSelector).first().evaluate(
+		(host, { pattern, attributes }) => {
+			const raw = new RegExp(pattern);
+			const found: string[] = [];
+			const visit = (node: Node) => {
+				if (node instanceof Element) {
+					const missing = node.getAttribute('data-localize-missing');
+					if (missing) found.push(`missing key: ${missing}`);
+					for (const name of attributes) {
+						const value = node.getAttribute(name);
+						if (value && raw.test(value)) found.push(`${node.localName}[${name}]="${value}"`);
+					}
+					if (node.shadowRoot) visit(node.shadowRoot);
+				} else if (node.nodeType === Node.TEXT_NODE && raw.test(node.textContent ?? '')) {
+					found.push(`text "${node.textContent!.trim()}"`);
+				}
+				node.childNodes.forEach(visit);
+			};
+			visit(host);
+			return found;
+		},
+		{ pattern: RAW_KEY.source, attributes: TEXT_ATTRIBUTES },
+	);
+	expect(problems, `untranslated text in ${hostSelector}`).toEqual([]);
+}
