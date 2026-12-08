@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "tsc && vite build",
-    "watch": "vite build --watch"
+    "watch": "vite build --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@umbraco-cms/backoffice": "^17.5.0",
+    "@umbraco/playwright-testhelpers": "~17.0.36",
     "lit": "^3.3.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.6"
