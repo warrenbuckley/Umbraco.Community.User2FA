@@ -1,6 +1,6 @@
-import { css, customElement, html, property, query, state } from '@umbraco-cms/backoffice/external/lit';
+import { css, customElement, html, nothing, property, query, state } from '@umbraco-cms/backoffice/external/lit';
 import { UmbLitElement } from '@umbraco-cms/backoffice/lit-element';
-import type { UUIButtonState } from '@umbraco-cms/backoffice/external/uui';
+import type { UUIButtonState, UUIInputElement, UUISelectElement } from '@umbraco-cms/backoffice/external/uui';
 import type { User2FACodeInputElement } from '../components/code-input.element.js';
 import '../components/code-input.element.js';
 
@@ -12,6 +12,10 @@ const PROVIDER_NAME = 'Umbraco.Community.User2FA.Authenticator';
  * Loaded by the login app when IBackOfficeTwoFactorOptions.GetTwoFactorView returns this module,
  * which the package only does for users whose sole enabled 2FA provider is User2FA.
  * The login app creates it with `new` and sets `providers` and `returnPath`.
+ *
+ * The login app keeps the custom view for the rest of the page session, even if "Return to login" is used
+ * and a different user signs in. So if we are handed providers we wouldn't normally handle (more than one,
+ * or not ours), we show a provider picker like Umbraco's default page, and only use the digit boxes for ours.
  * @element user2fa-login
  */
 @customElement('user2fa-login')
@@ -27,8 +31,42 @@ export default class User2FALoginElement extends UmbLitElement {
 	@state()
 	private _buttonState?: UUIButtonState;
 
+	/** Provider chosen in the picker. Only used when the picker is shown. */
+	@state()
+	private _selectedProvider?: string;
+
 	@query('#mfacode')
-	private _codeInput?: User2FACodeInputElement;
+	private _codeInput?: User2FACodeInputElement | UUIInputElement;
+
+	/** True when the login app gave us providers we wouldn't normally be used for (see class docs). */
+	get #showProviderPicker() {
+		return this.providers.length > 1 || (this.providers.length === 1 && this.providers[0] !== PROVIDER_NAME);
+	}
+
+	/** The provider the code will be verified against. */
+	get #provider() {
+		if (this._selectedProvider && this.providers.includes(this._selectedProvider)) return this._selectedProvider;
+		return this.providers.find((p) => p === PROVIDER_NAME) ?? this.providers[0] ?? PROVIDER_NAME;
+	}
+
+	#onProviderChange(e: Event) {
+		this._selectedProvider = (e.target as UUISelectElement).value as string;
+		this._buttonState = undefined;
+	}
+
+	#setError(message: string) {
+		const codeInput = this._codeInput;
+		if (!codeInput) return;
+		codeInput.setCustomValidity(message);
+		if (codeInput.localName === 'user2fa-code-input') {
+			// Empty the boxes so the next code can be typed; the validity message is shown by the component.
+			(codeInput as User2FACodeInputElement).clear();
+		} else {
+			const input = codeInput as UUIInputElement;
+			input.error = !!message;
+			input.errorMessage = message;
+		}
+	}
 
 	async #handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
@@ -37,6 +75,7 @@ export default class User2FALoginElement extends UmbLitElement {
 		const form = e.target as HTMLFormElement;
 		const codeInput = this._codeInput;
 		codeInput?.setCustomValidity('');
+		if (codeInput && 'error' in codeInput) codeInput.error = false;
 
 		if (!form.checkValidity()) {
 			codeInput?.focus();
@@ -44,15 +83,13 @@ export default class User2FALoginElement extends UmbLitElement {
 		}
 
 		const code = new FormData(form).get('token') as string;
-		const provider = this.providers.find((p) => p === PROVIDER_NAME) ?? this.providers[0] ?? PROVIDER_NAME;
 
 		this._buttonState = 'waiting';
-		const error = await this.#verify(code, provider);
+		const error = await this.#verify(code, this.#provider);
 
 		if (error) {
 			this._buttonState = 'failed';
-			codeInput?.setCustomValidity(error);
-			codeInput?.clear();
+			this.#setError(error);
 			return;
 		}
 
@@ -100,19 +137,13 @@ export default class User2FALoginElement extends UmbLitElement {
 						</p>
 					</header>
 
+					${this.#showProviderPicker ? this.#renderProviderPicker() : nothing}
+
 					<uui-form-layout-item>
 						<uui-label id="mfacodeLabel" for="mfacode" slot="label" required>
 							<umb-localize key="auth_mfaCodeInput">Verification code</umb-localize>
 						</uui-label>
-						<user2fa-code-input
-							id="mfacode"
-							name="token"
-							autofocus
-							required
-							auto-submit
-							label=${this.localize.term('auth_mfaCodeInput')}
-							required-message=${this.localize.term('auth_mfaCodeInputHelp')}
-							incomplete-message=${this.localize.term('auth_mfaCodeInputHelp')}></user2fa-code-input>
+						${this.#provider === PROVIDER_NAME ? this.#renderDigitBoxes() : this.#renderTextInput()}
 					</uui-form-layout-item>
 
 					<uui-button
@@ -127,6 +158,54 @@ export default class User2FALoginElement extends UmbLitElement {
 
 			<umb-back-to-login-button style="margin-top: var(--uui-size-space-6)"></umb-back-to-login-button>
 		`;
+	}
+
+	#renderProviderPicker() {
+		const selected = this.#provider;
+		const options = this.providers.map((p) => ({ name: p, value: p, selected: p === selected }));
+		return html`
+			<uui-form-layout-item>
+				<uui-label id="providerLabel" for="provider" slot="label" required>
+					<umb-localize key="auth_mfaMultipleText">Please choose a 2-factor provider</umb-localize>
+				</uui-label>
+				<uui-select
+					id="provider"
+					name="provider"
+					label=${this.localize.term('auth_mfaMultipleText')}
+					.options=${options}
+					aria-required="true"
+					required
+					@change=${this.#onProviderChange}></uui-select>
+			</uui-form-layout-item>
+		`;
+	}
+
+	#renderDigitBoxes() {
+		return html`<user2fa-code-input
+			id="mfacode"
+			name="token"
+			autofocus
+			required
+			auto-submit
+			label=${this.localize.term('auth_mfaCodeInput')}
+			required-message=${this.localize.term('auth_mfaCodeInputHelp')}
+			incomplete-message=${this.localize.term('auth_mfaCodeInputHelp')}></user2fa-code-input>`;
+	}
+
+	/** Same field as Umbraco's default page, for providers whose code format we don't know. */
+	#renderTextInput() {
+		return html`<uui-input
+			id="mfacode"
+			type="text"
+			name="token"
+			inputmode="numeric"
+			autocomplete="one-time-code"
+			placeholder=${this.localize.term('auth_mfaCodeInputHelp')}
+			aria-required="true"
+			required
+			required-message=${this.localize.term('auth_mfaCodeInputHelp')}
+			label=${this.localize.term('auth_mfaCodeInput')}
+			style="width:100%;"></uui-input>`;
 	}
 
 	static override styles = [
@@ -151,6 +230,11 @@ export default class User2FALoginElement extends UmbLitElement {
 			uui-form-layout-item {
 				margin: 0;
 				text-align: center;
+			}
+
+			#provider {
+				width: 100%;
+				text-align: start;
 			}
 
 			uui-button {
