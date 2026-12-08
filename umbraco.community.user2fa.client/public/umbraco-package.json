@@ -10,6 +10,7 @@
         "alias": "umbraco.community.user2fa.loginprovider",
         "name": "Umbraco Community User 2FA Login Provider",
         "forProviderName": "Umbraco.Community.User2FA.Authenticator",
+        "element": "/App_Plugins/Umbraco.Community.User2FA/user2fa-setup.js",
         "meta": {
           "label": "Umbraco User 2FA"
         }

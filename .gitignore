@@ -483,3 +483,9 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 Umbraco.Community.User2FA/wwwroot
+
+# Playwright E2E
+umbraco.community.user2fa.client/tests/e2e/.auth/
+umbraco.community.user2fa.client/tests/e2e/.e2e-data/
+umbraco.community.user2fa.client/playwright-report/
+umbraco.community.user2fa.client/test-results/
