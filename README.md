@@ -36,6 +36,8 @@ The code is submitted automatically as soon as all 6 digits are entered.
 
 On the login screen this view is only used when the package's authenticator is the user's only enabled 2FA provider. Users with other providers enabled get Umbraco's default screen, which lets them choose a provider.
 
+The package doesn't replace another package's custom 2FA login view: if your site (or another package) already registers an `IBackOfficeTwoFactorOptions`, it is still used for every user this package doesn't handle.
+
 I have also verified this to work with 1Password Desktop App to save/store the 2FA QR code and generate the correct pin.
 
 ## Configuration
@@ -66,6 +68,12 @@ The example website project has a backoffice user account setup ready to have a 
 | Username              | Password      |
 | --------------------- | ------------- |
 | warren@hackmakedo.com | password1234  |
+
+#### Tests
+* **Unit tests** (which login view a user gets, and that other packages' login views are kept): `dotnet test Umbraco.Community.User2FA.Tests`
+* **End-to-end tests** (Playwright, real login screen and setup modal): from `umbraco.community.user2fa.client` run `npx playwright install chromium` once, then `npm run test:e2e`.
+  This builds the client, starts the example website on `https://localhost:44399` with a **throwaway SQLite database** (your dev database is not touched) and a test-only second 2FA provider, so it can cover users with one provider, several providers, and switching users on the login screen.
+  Set `E2E_SCREENSHOTS=/some/folder` to also save screenshots of each screen.
 
 
 #### Attribution
