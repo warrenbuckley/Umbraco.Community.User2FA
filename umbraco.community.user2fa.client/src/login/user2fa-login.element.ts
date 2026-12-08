@@ -109,16 +109,16 @@ export default class User2FALoginElement extends UmbLitElement {
 			});
 
 			if (response.ok) return undefined;
-			if (response.status === 400) return this.localize.term('auth_mfaInvalidCode');
+			if (response.status === 400) return this.localize.term('login_mfaInvalidCode');
 
 			try {
 				const problem = await response.json();
-				return problem?.detail ?? problem?.title ?? this.localize.term('auth_receivedErrorFromServer');
+				return problem?.detail ?? problem?.title ?? this.localize.term('login_receivedErrorFromServer');
 			} catch {
-				return this.localize.term('auth_receivedErrorFromServer');
+				return this.localize.term('login_receivedErrorFromServer');
 			}
 		} catch (error) {
-			return error instanceof Error ? error.message : this.localize.term('auth_receivedErrorFromServer');
+			return error instanceof Error ? error.message : this.localize.term('login_receivedErrorFromServer');
 		}
 	}
 
@@ -128,10 +128,10 @@ export default class User2FALoginElement extends UmbLitElement {
 				<form id="LoginForm" @submit=${this.#handleSubmit} novalidate>
 					<header id="header">
 						<h1>
-							<umb-localize key="auth_mfaTitle">One last step</umb-localize>
+							<umb-localize key="login_mfaTitle">One last step</umb-localize>
 						</h1>
 						<p id="mfaText">
-							<umb-localize key="auth_mfaText">
+							<umb-localize key="login_mfaText">
 								You have enabled 2-factor authentication and must verify your identity.
 							</umb-localize>
 						</p>
@@ -141,7 +141,7 @@ export default class User2FALoginElement extends UmbLitElement {
 
 					<uui-form-layout-item>
 						<uui-label id="mfacodeLabel" for="mfacode" slot="label" required>
-							<umb-localize key="auth_mfaCodeInput">Verification code</umb-localize>
+							<umb-localize key="login_mfaCodeInput">Verification code</umb-localize>
 						</uui-label>
 						${this.#provider === PROVIDER_NAME ? this.#renderDigitBoxes() : this.#renderTextInput()}
 					</uui-form-layout-item>
@@ -151,7 +151,7 @@ export default class User2FALoginElement extends UmbLitElement {
 						button-style="success"
 						look="primary"
 						color="default"
-						label=${this.localize.term('auth_validate')}
+						label=${this.localize.term('login_validate')}
 						type="submit"></uui-button>
 				</form>
 			</uui-form>
@@ -166,12 +166,12 @@ export default class User2FALoginElement extends UmbLitElement {
 		return html`
 			<uui-form-layout-item>
 				<uui-label id="providerLabel" for="provider" slot="label" required>
-					<umb-localize key="auth_mfaMultipleText">Please choose a 2-factor provider</umb-localize>
+					<umb-localize key="login_mfaMultipleText">Please choose a 2-factor provider</umb-localize>
 				</uui-label>
 				<uui-select
 					id="provider"
 					name="provider"
-					label=${this.localize.term('auth_mfaMultipleText')}
+					label=${this.localize.term('login_mfaMultipleText')}
 					.options=${options}
 					aria-required="true"
 					required
@@ -187,9 +187,9 @@ export default class User2FALoginElement extends UmbLitElement {
 			autofocus
 			required
 			auto-submit
-			label=${this.localize.term('auth_mfaCodeInput')}
-			required-message=${this.localize.term('auth_mfaCodeInputHelp')}
-			incomplete-message=${this.localize.term('auth_mfaCodeInputHelp')}></user2fa-code-input>`;
+			label=${this.localize.term('login_mfaCodeInput')}
+			required-message=${this.localize.term('login_mfaCodeInputHelp')}
+			incomplete-message=${this.localize.term('login_mfaCodeInputHelp')}></user2fa-code-input>`;
 	}
 
 	/** Same field as Umbraco's default page, for providers whose code format we don't know. */
@@ -200,11 +200,11 @@ export default class User2FALoginElement extends UmbLitElement {
 			name="token"
 			inputmode="numeric"
 			autocomplete="one-time-code"
-			placeholder=${this.localize.term('auth_mfaCodeInputHelp')}
+			placeholder=${this.localize.term('login_mfaCodeInputHelp')}
 			aria-required="true"
 			required
-			required-message=${this.localize.term('auth_mfaCodeInputHelp')}
-			label=${this.localize.term('auth_mfaCodeInput')}
+			required-message=${this.localize.term('login_mfaCodeInputHelp')}
+			label=${this.localize.term('login_mfaCodeInput')}
 			style="width:100%;"></uui-input>`;
 	}
 

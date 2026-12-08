@@ -3,6 +3,7 @@
 // never touched. The site is installed unattended with the E2E admin user, and the test-only second 2FA
 // provider (Website/E2E/FixedCodeTwoFactorProvider.cs) is switched on.
 import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,9 @@ const env = {
 	// Keep indexes/caches out of the dev site's umbraco/Data/TEMP, and don't write models into the project.
 	Umbraco__CMS__Hosting__LocalTempStorageLocation: 'EnvironmentTemp',
 	Umbraco__CMS__ModelsBuilder__ModelsMode: 'Nothing',
+	// Umbraco 18+ generates an imaging HMAC key on first boot and writes it into appsettings.json.
+	// Supplying a throwaway one keeps that file untouched.
+	Umbraco__CMS__Imaging__HMACSecretKey: randomBytes(64).toString('base64'),
 	User2FAE2E__RegisterFixedCodeProvider: 'true',
 };
 

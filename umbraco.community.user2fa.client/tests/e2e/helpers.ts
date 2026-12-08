@@ -1,5 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test';
-import { ApiHelpers, test as umbracoTest, UiHelpers } from '@umbraco/playwright-testhelpers';
+import { ApiHelpers, test as umbracoTest, UiHelpers } from '@umbraco-cms/acceptance-test-helpers';
 import { createHmac } from 'node:crypto';
 import { join } from 'node:path';
 
